@@ -339,6 +339,21 @@ def aligned_after_table() -> PrettyTable:
 class TestAlignment:
     """Make sure alignment works regardless of when it was set"""
 
+    def test_constructor_alignment_with_late_field_names(self) -> None:
+        table = PrettyTable(align={"a": "l"}, valign="b")
+        table.field_names = ["a", "b"]
+
+        assert table.align["a"] == "l"
+        assert table.align["b"] == "c"
+        assert table.valign == {"a": "b", "b": "b"}
+
+    def test_partial_valign_with_late_field_names(self) -> None:
+        table = PrettyTable(align="r", valign={"b": "m"})
+        table.field_names = ["a", "b"]
+
+        assert table.align["a"] == table.align["b"] == "r"
+        assert table.valign == {"a": "t", "b": "m"}
+
     def test_aligned_ascii(
         self, aligned_before_table: PrettyTable, aligned_after_table: PrettyTable
     ) -> None:

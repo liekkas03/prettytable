@@ -870,7 +870,10 @@ class PrettyTable:
                 if old_name not in val:
                     self._align.pop(old_name, None)
         elif self._align:
+            align = self._kwargs.get("align")
             for field_name in self._field_names:
+                if isinstance(align, dict) and field_name in align:
+                    continue
                 self._align[field_name] = self._align[BASE_ALIGN_VALUE]
         else:
             self.align = "c"
@@ -881,7 +884,8 @@ class PrettyTable:
                 if old_name not in val:
                     self._valign.pop(old_name, None)
         else:
-            self.valign = "t"
+            for field_name in self._field_names:
+                self._valign.setdefault(field_name, "t")
 
     def _align_callback(self, field_name, old_value, new_value):
         """Callback to call validators if dict attrs are modified.
